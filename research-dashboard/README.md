@@ -1,32 +1,46 @@
 # 모진수 연구 대시보드
 
-공개 주소: https://usnij.github.io/research-presentations/research-dashboard/
+https://usnij.github.io/research-presentations/research-dashboard/
 
-## 보고서를 올리는 방법
+**리포트 작성 → Research_repo main에 push → GitHub Actions → 메인 현황 자동 갱신**
 
-`usnij/Research_repo`의 **main 브랜치**에 Markdown 보고서를 commit/push하면 됩니다.
-대시보드를 열 때 GitHub 공개 API에서 파일 목록을 읽고 최근 보고서·전체 기록을 갱신합니다.
-이미 열린 페이지에서는 위쪽 **보고서 새로 확인** 버튼을 누릅니다. 대시보드 저장소를 다시 push할 필요는 없습니다.
-원문 링크는 GitHub를 가리키므로 보고서 수정도 그대로 반영됩니다.
+## 앞으로 수정할 곳
 
-- 자동 수집: `report/*.md`, `Study/*.md`, `report/cvpr2027/**/*.md`, `report/nerf-keras/**/*.md`, `report/2026/**/*.md` 같은 연도 폴더.
-- 제외: README, 리포트 작성 양식, 코드·assets·notes 안의 보조 문서.
-- 파일명 예: `[DIGLAB][261216][모진수]SOLV3R_실험보고.md`. 날짜 `YYMMDD`로 최신순 정렬합니다.
-- 새 기록은 제목의 키워드로 분류합니다. 자동 분류가 불확실하면 ‘기타 연구’로 표시합니다.
-- 첫 화면 ‘최근에 정리한 것’은 날짜가 있는 보고서 3개를 표시합니다.
-- 공개 API가 지연되거나 호출 한도에 걸리면 브라우저 캐시 또는 배포 당시 목록을 표시하고 화면에 알립니다. 새로 확인으로 재시도할 수 있습니다.
-- 현재 연구 단계·해석·연구 여정은 자동 생성하지 않습니다. `app.js`의 `workCard`, `stages` 및 각 연구 함수에서 직접 편집합니다. 수동 요약 기준 날짜도 함께 수정하세요.
+보고서의 `## 대시보드 업데이트` 아래 여섯 항목만 작성합니다. 별도 대시보드 파일 편집은 필요 없습니다.
+
+```markdown
+## 대시보드 업데이트
+
+- 연구 묶음: 샘플링 · densification
+- 기준일: 2026-12-16
+- 상태: 검토 중
+- 현재 단계: 교정 방식 재검토
+- 핵심 결과: 두 교정 후보가 선택 복원 기준에 미달했다. 교정 전체 학습은 보류했다.
+- 다음 할 일: 벡터 평균 기반 교정의 선택 정확도와 계산 비용을 비교한다.
+```
+
+[작성 규칙·오류 해결·원본 코드](https://github.com/usnij/Research_repo/tree/main/tools/dashboard)
+
+자동 반영: 해당 연구 카드의 현재 단계/최근 결과/다음 할 일, 연구별 현황, 최근 결과, 연구 여정. 다른 연구의 상태와 과거 기록은 유지됩니다. 기존 목표·옛 연구 흐름은 수동 편집 영역입니다.
+
+- 전체 보고서 목록은 기존처럼 GitHub 원문에 연결됩니다.
+- 현황 기준일이 가장 최근인 요약을 사용합니다. 나중에 올린 옛 보고서가 현재를 덮어쓰지 않습니다.
+- 요약 항목이 없는 보고서는 목록에만 반영됩니다. 결과를 AI가 추정해서 채우지 않습니다.
+- Actions가 `Research_repo`의 별도 `dashboard-data` 브랜치에 JSON만 게시합니다. main에 봇 커밋을 추가하지 않습니다.
+- 페이지를 열거나 새로 확인하면 읽고, 화면이 보이는 동안 60초마다 현황을 확인합니다. Actions/CDN 처리 시간이 추가될 수 있습니다.
+- 연결 실패 시 마지막 정상 상태를 유지하고 화면에 표시합니다. ‘자동 갱신 기록’에서 Actions의 형식 검사 오류를 확인할 수 있습니다.
+- MCP·외부 AI 키는 필요 없습니다. MCP로 작성/업로드하더라도 같은 요약 형식이면 작동합니다.
+- 아직 GitHub에 게시되지 않은 12월 10일 스트리밍 기록은 기존 보존본을 사용합니다. 더 오래된 보고서로 되돌리지 않으며 이후 요약이 올라오면 교체됩니다.
 
 ## 파일
 
-- `index.html`: 전체 틀, 요약 편집일
-- `style.css`: 화면 구성
-- `app.js`: 연구 요약, 화면 및 자동 목록 연결
-- `report-sync.js`: 수집 범위, 새 기록 제목·날짜·분류 규칙
-- `archive.js`: 기존 기록의 수동 분류/제목과 출처 연결
-- `published.js`: 배포 당시 공개 보고서 목록(오프라인 대비)
-- `reports/6f4700c72b.html`: GitHub 미게시 12월 10일 기록의 기존 보존본. 해당 원문이 게시되면 자동으로 GitHub 원문 연결이 우선됩니다.
+- `app.js`: 화면, 수동 연구 목표/과거 흐름, 동기화
+- `state-core.js`: 현황 검증 및 연구별 최신 요약 선택
+- `state-snapshot.js`: 연결 실패에 대비한 배포 당시 현황
+- `report-sync.js`: 보고서 목록 수집·분류
+- `archive.js`, `published.js`: 기존 기록 메타데이터/목록
+- `index.html`, `style.css`: 화면 틀·스타일
+- `reports/6f4700c72b.html`: 12월 10일 스트리밍 기록 보존본
 
-GitHub Pages는 이 저장소의 `main` → `/ (root)`를 사용합니다.
-사이트 코드 수정은 commit/push 후 Pages 배포 완료 시 반영됩니다.
-API 토큰·계정 비밀번호는 사용하지 않습니다.
+웹사이트 코드는 이 저장소의 main에 push하면 GitHub Pages로 배포됩니다.
+자동화는 [공식 push 이벤트](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#push)와 [GITHUB_TOKEN](https://docs.github.com/en/actions/tutorials/authenticate-with-github_token)을 사용합니다. 공개 웹페이지에는 토큰이 없습니다.

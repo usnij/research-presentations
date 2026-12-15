@@ -22,7 +22,7 @@
       else if(/benchmark|벤치마크/i.test(title)) group='benchmark';
       else if(/sampl|sparse|ray|densif|adc|mcmc|샘플링|교정/i.test(title)) group='sampling';
       const url=`https://github.com/${owner}/${repo}/blob/${branch}/`+path.split('/').map(encodeURIComponent).join('/');
-      return {...prev,path,file,title:prev?.title||title,group:prev?.group||group,
+      return {...prev,path,file,blob_sha:e.sha,title:prev?.title||title,group:prev?.group||group,
         date:dateCode?`20${dateCode.slice(0,2)}.${dateCode.slice(2,4)}.${dateCode.slice(4,6)}`:prev?.date||'날짜 미표기',
         sort:dateCode||prev?.sort||'000000',url,local:url,kind:path.startsWith('Study/')?'study':'report'};
     }).sort((a,b)=>b.sort.localeCompare(a.sort)||a.path.localeCompare(b.path));
